@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Kompetensi Operator Komputer & IT Support</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: var(--card-bg);
+            max-width: 700px;
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        /* Login Screen Styles */
+        .login-screen {
+            text-align: center;
+        }
+
+        .login-screen h2 {
+            margin-bottom: 10px;
+            color: #0f172a;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .login-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .login-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 10px;
+            display: none;
+            font-weight: 500;
+        }
+
+        /* Quiz Interface */
+        .quiz-interface {
+            display: none;
+        }
+
+        header {
+            margin-bottom: 24px;
+            border-bottom: 2px dashed var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .header-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            color: #0f172a;
+        }
+
+        .timer-box {
+            background-color: #fef2f2;
+            border: 1px solid #fee2e2;
+            color: var(--danger);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .progress-container {
+            background-color: var(--border-color);
+            height: 8px;
+            border-radius: 4px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            background-color: var(--primary-color);
+            height: 100%;
+            width: 0%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .question-number {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.125rem;
+            font-weight: 500;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            list-style: none;
+        }
+
+        .option-btn {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            line-height: 1.4;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            border-color: var(--primary-color);
+            background-color: #f8fafc;
+            transform: translateY(-1px);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-btn.correct {
+            background-color: #dcfce7;
+            border-color: var(--success);
+            color: #14532d;
+            font-weight: 600;
+        }
+
+        .option-btn.wrong {
+            background-color: #fee2e2;
+            border-color: var(--danger);
+            color: #7f1d1d;
+        }
+
+        .rationale-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f1f5f9;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 4px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            display: none;
+        }
+
+        footer {
+            margin-top: 24px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .next-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: #eff6ff;
+            border: 5px solid var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 20px auto;
+        }
+
+        .student-info-tag {
+            background-color: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="login-box" class="login-screen">
+        <h2>Ujian Evaluasi Kompetensi</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">Silakan masukkan identitas dan token akses Anda</p>
+        
+        <div class="form-group">
+            <label for="student-name">Nama Lengkap Siswa</label>
+            <input type="text" id="student-name" placeholder="Contoh: Ahmad Fauzi">
+        </div>
+        
+        <div class="form-group">
+            <label for="access-token">Token Akses Ujian</label>
+            <input type="password" id="access-token" placeholder="Masukkan token khusus">
+        </div>
+
+        <button id="login-btn" class="login-btn">Masuk & Mulai Ujian</button>
+        <p id="error-message" class="error-msg">Token salah atau nama belum diisi!</p>
+    </div>
+
+    <div id="quiz-box" class="quiz-interface">
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h1>Evaluasi Kompetensi IT</h1>
+                <div id="user-display" class="student-info-tag">Siswa: -</div>
+            </div>
+            <div class="header-meta">
+                <div id="progress-text" class="question-number">Pertanyaan 1 dari 20</div>
+                <div id="timer" class="timer-box">⏱ Sisa Waktu: 10:00</div>
+            </div>
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+        </header>
+
+        <main>
+            <div id="question" class="question-text">Memuat pertanyaan...</div>
+            <div id="options" class="options-list"></div>
+            <div id="rationale" class="rationale-box"></div>
+        </main>
+
+        <footer>
+            <button id="next-btn" class="next-btn">Pertanyaan Berikutnya</button>
+        </footer>
+    </div>
+
+    <div id="result-box" class="result-screen">
+        <h2>Ujian Selesai!</h2>
+        <p id="completion-message" style="color: var(--text-muted); margin-top: 8px;">Berikut adalah hasil pencapaian kompetensi Anda:</p>
+        <div id="score" class="score-circle">0</div>
+        <p id="result-summary" style="font-size: 1.1rem; font-weight: 500; margin-bottom: 10px;"></p>
+        <p id="score-details" style="color: var(--text-muted); margin-bottom: 15px;"></p>
+        <p id="student-result-name" style="font-weight: bold; color: var(--text-main);"></p>
+    </div>
+</div>
+
+<script>
+    // DATA TOKEN VALID UNTUK SISWA (Bisa kamu ubah/tambah sendiri sesuai keinginan)
+    const validTokens = ["SISWA01", "SISWA02", "SISWA03", "ITCOMP2026", "OPERATORMUDA"];
+
+    // Data 20 Soal Kompetensi Industri
+    const quizData = [
+        {
+            question: "Sebuah komputer server lokal di kantor mengalami infeksi virus yang menyembunyikan seluruh folder proyek penting menjadi 'Super Hidden'. Formula perintah DOS mana yang paling tepat dan efisien untuk mengembalikan seluruh direktori beserta sub-folder di dalamnya agar terlihat kembali?",
+            options: [
+                { text: "attrib -s -h *.* /s /d", isCorrect: true, rationale: "Perintah ini secara akurat menghapus atribut System (-s) and Hidden (-h) untuk semua file (*.*), termasuk sub-direktori (/s) dan folder (/d)." },
+                { text: "attrib +s +h *.* /s /d", isCorrect: false, rationale: "Opsi ini justru akan menambah atribut System dan Hidden, membuat folder semakin tersembunyi." },
+                { text: "md *.* /s /d", isCorrect: false, rationale: "Perintah 'md' atau 'mkdir' digunakan untuk membuat folder baru, bukan mengubah atribut file atau folder." },
+                { text: "diskpart /clean", isCorrect: false, rationale: "Perintah diskpart /clean akan menghapus seluruh konfigurasi partisi dan data pada drive, yang sangat berbahaya bagi data perusahaan." }
+            ]
+        },
+        {
+            question: "Seorang teknisi diminta untuk membagi ruang penyimpanan pada harddisk eksternal 2 TB yang baru dibeli tanpa menghapus data yang sudah ada di dalamnya. Fitur apa pada Windows Disk Management yang harus digunakan pertama kali?",
+            options: [
+                { text: "Shrink Volume", isCorrect: true, rationale: "Shrink Volume berfungsi untuk memperkecil ukuran volume yang ada guna menciptakan ruang kosong (Unallocated Space) tanpa merusak data." },
+                { text: "Extend Volume", isCorrect: false, rationale: "Extend Volume digunakan untuk memperbesar ukuran partisi dengan mengambil ruang kosong yang tersedia di sebelahnya." },
+                { text: "Format Partition", isCorrect: false, rationale: "Format akan menghapus seluruh data yang ada di dalam partisi tersebut, sehingga tidak sesuai dengan instruksi kerja." },
+                { text: "Delete Volume", isCorrect: false, rationale: "Menghapus volume akan melenyapkan partisi beserta seluruh data di dalamnya." }
+            ]
+        },
+        {
+            question: "Dalam standar K3 (Keselamatan dan Kesehatan Kerja) perkantoran, saat melakukan instalasi kabel jaringan LAN di ruang kerja, tindakan pencegahan apa yang paling krusial untuk menghindari kecelakaan kerja fatal berupa 'tripping hazard' (tersandung)?",
+            options: [
+                { text: "Memasang cable protector (ducking lantai) atau melakukan routing kabel lewat ceiling/plafon", isCorrect: true, rationale: "Mengamankan jalur kabel dengan cable protector di lantai atau melewatkannya di atas plafon adalah standar K3 utama untuk mencegah risiko tersandung." },
+                { text: "Menggunakan gelang statis (anti-static wrist strap) sepanjang waktu", isCorrect: false, rationale: "Gelang statis digunakan untuk melindungi komponen elektronik dari listrik statis tubuh, bukan untuk mencegah risiko tersandung." },
+                { text: "Memasang ekstensi browser ad-blocker di setiap komputer user", isCorrect: false, rationale: "Ad-blocker berkaitan dengan keamanan siber dan kenyamanan browsing, tidak ada hubungannya dengan keselamatan fisik kabel." },
+                { text: "Mematikan aliran listrik utama gedung saat memasang kabel UTP/LAN", isCorrect: false, rationale: "Kabel LAN UTP menyalurkan arus lemah (low voltage), sehingga mematikan listrik utama gedung sangat tidak efisien untuk operasional industri." }
+            ]
+        },
+        {
+            question: "Di lingkungan perusahaan yang menggunakan jaringan Client-Server, seorang staf HR tidak dapat mengedit dokumen rekapitulasi gaji yang ada di folder bersama (Shared Folder), namun ia bisa membacanya. Hak akses (Permission) apa yang kemungkinan besar diatur oleh Administrator Network pada user tersebut?",
+            options: [
+                { text: "Read Only", isCorrect: true, rationale: "Hak akses Read Only memungkinkan pengguna hanya bisa melihat dan membaca isi file tanpa memiliki otoritas untuk memodifikasi atau menghapusnya." },
+                { text: "Full Control", isCorrect: false, rationale: "Full Control memberikan semua hak termasuk membaca, menulis, mengubah, dan menghapus file serta mengubah hak akses user lain." },
+                { text: "Write Only", isCorrect: false, rationale: "Write Only sangat jarang diterapkan untuk dokumen rekap, karena hanya mengizinkan pengisian/penulisan data tanpa izin untuk membaca dokumen." },
+                { text: "Modify", isCorrect: false, rationale: "Hak Modify sudah mencakup izin untuk membaca (Read) sekaligus melakukan perubahan atau pengeditan (Write/Delete)." }
+            ]
+        },
+        {
+            question: "Saat melakukan pemeliharaan komputer divisi desain yang sering mengalami crash saat rendering, Anda menemukan bahwa driver kartu grafis (GPU) belum diperbarui selama 2 tahun. Di mana tools Windows bawaan yang paling tepat untuk melakukan update driver secara terstruktur?",
+            options: [
+                { text: "Device Manager", isCorrect: true, rationale: "Device Manager adalah konsol utama di Windows untuk mengelola, memperbarui, menonaktifkan, atau menghapus instalasi driver perangkat keras komputer." },
+                { text: "Disk Management", isCorrect: false, rationale: "Disk Management khusus digunakan untuk mengelola partisi harddisk dan media penyimpanan, bukan driver periferal." },
+                { text: "Task Manager", isCorrect: false, rationale: "Task Manager berfungsi untuk memonitor performa sistem dan proses aplikasi yang sedang berjalan secara real-time." },
+                { text: "Command Prompt (DOS)", isCorrect: false, rationale: "Meskipun bisa digunakan dengan skrip lanjutan, Command Prompt bukanlah antarmuka standar untuk update driver otomatis berbasis GUI." }
+            ]
+        },
+        {
+            question: "Sebuah perusahaan membutuhkan pencarian file dokumentasi aset yang berjumlah ratusan ribu secara instan berdasarkan ekstensi dan kata kunci tertentu, karena Windows Explorer bawaan dirasa terlalu lambat. Aplikasi pihak ketiga (utility) mana yang paling kompeten untuk kebutuhan spesifik ini?",
+            options: [
+                { text: "XYplorer", isCorrect: true, rationale: "XYplorer merupakan file manager tingkat lanjut yang memiliki fitur pencarian file super cepat, tabbed browsing, dan sangat diandalkan untuk manajemen file skala besar." },
+                { text: "CCleaner", isCorrect: false, rationale: "CCleaner adalah utility untuk membersihkan file sampah (cache) dan registry, bukan untuk manajemen pencarian file data." },
+                { text: "Revo Uninstaller", isCorrect: false, rationale: "Revo Uninstaller digunakan untuk menghapus aplikasi secara bersih hingga ke akar-akarnya, bukan untuk mencari file dokumen." },
+                { text: "Internet Download Manager (IDM)", isCorrect: false, rationale: "IDM adalah software downloader yang berfungsi mempercepat proses pengunduhan file dari internet." }
+            ]
+        },
+        {
+            question: "Ketika Anda ingin menghapus software manufaktur lama di komputer industri agar registri dan sisa-sisa filenya bersih total tanpa meninggalkan beban pada sistem, utility apa yang sebaiknya digunakan?",
+            options: [
+                { text: "Revo Uninstaller", isCorrect: true, rationale: "Revo Uninstaller memiliki fitur pemindaian mendalam yang mampu menghapus sisa file, folder, dan registri yang sering kali tertinggal oleh uninstaller bawaan Windows." },
+                { text: "CCleaner", isCorrect: false, rationale: "CCleaner membantu membersihkan sistem secara umum, tetapi tidak didesain khusus untuk membongkar aplikasi bersih ke akarnya." },
+                { text: "PDF Reader", isCorrect: false, rationale: "PDF Reader adalah aplikasi untuk membuka dan membaca dokumen berformat PDF." },
+                { text: "Diskpart", isCorrect: false, rationale: "Diskpart adalah tool DOS untuk manajemen partisi penyimpanan, bukan untuk mengelola instalasi software aplikasi." }
+            ]
+        },
+        {
+            question: "Seorang operator komputer diminta membuat struktur folder arsip baru secara massal menggunakan baris perintah (DOS) demi efisiensi waktu. Perintah dasar apa yang harus diketikkan untuk membuat folder bernama 'Laporan2026'?",
+            options: [
+                { text: "mkdir Laporan2026", isCorrect: true, rationale: "Perintah 'mkdir' (make directory) atau 'md' adalah perintah standar dalam antarmuka baris perintah untuk membuat folder baru." },
+                { text: "cd Laporan2026", isCorrect: false, rationale: "Perintah 'cd' (change directory) digunakan untuk berpindah atau masuk ke dalam folder yang sudah ada." },
+                { text: "dir Laporan2026", isCorrect: false, rationale: "Perintah 'dir' digunakan untuk menampilkan daftar file dan folder yang ada di dalam direktori aktif." },
+                { text: "attrib Laporan2026", isCorrect: false, rationale: "Perintah 'attrib' digunakan untuk melihat atau mengubah atribut dari file/folder, bukan membuatnya." }
+            ]
+        },
+        {
+            question: "Mengapa pemahaman struktur data mentah berupa sinyal binary (0 dan 1) sangat penting bagi seorang operator atau teknisi saat menangani masalah kegagalan transfer data (corrupted data) di industri?",
+            options: [
+                { text: "Karena semua representasi informasi digital, baik teks, gambar, maupun instruksi program, pada tingkat paling dasar diproses sebagai kombinasi tegangan tinggi (1) dan rendah (0)", isCorrect: true, rationale: "Sinyal binary adalah fondasi utama arsitektur komputer. Memahami hal ini membantu teknisi memahami bagaimana gangguan fisik dapat mengubah bit data." },
+                { text: "Karena sinyal binary menentukan kecepatan unduhan internet melalui aplikasi IDM secara langsung", isCorrect: false, rationale: "Kecepatan unduhan dipengaruhi oleh bandwidth jaringan dan konfigurasi server, bukan sistem binary secara langsung." },
+                { text: "Karena sistem binary hanya digunakan saat komputer dalam kondisi masuk ke mode aman (Safe Mode)", isCorrect: false, rationale: "Sistem binary bekerja setiap saat di komputer dalam semua mode karena merupakan cara kerja dasar sirkuit digital." },
+                { text: "Karena pengubahan kode binary secara manual dapat mempercepat kinerja hardware komputer yang usang", isCorrect: false, rationale: "Operator tidak mengubah kode binary secara manual untuk mempercepat hardware; kinerja dipercepat oleh optimalisasi komponen fisik." }
+            ]
+        },
+        {
+            question: "Dalam implementasi Windows 11 di lingkungan korporat, fitur bawaan mana yang paling efektif digunakan operator untuk meningkatkan produktivitas saat harus bekerja multitasking membuka 4 aplikasi monitoring sekaligus dalam satu layar?",
+            options: [
+                { text: "Split Windows / Snap Layouts", isCorrect: true, rationale: "Snap Layouts (Split Windows) pada Windows 11 memungkinkan pengguna membagi layar menjadi beberapa kompartemen secara presisi." },
+                { text: "Windows Web Store", isCorrect: false, rationale: "Windows Store digunakan untuk mengunduh aplikasi, tidak membantu dalam manajemen tata letak jendela kerja." },
+                { text: "WinRAR / WinZIP", isCorrect: false, rationale: "Aplikasi kompresi ini digunakan untuk mengecilkan ukuran file, bukan untuk mengatur tampilan layar." },
+                { text: "Device Manager", isCorrect: false, rationale: "Device Manager digunakan untuk mengontrol driver perangkat keras, tidak berhubungan dengan produktivitas tata letak visual." }
+            ]
+        },
+        {
+            question: "Sebuah flashdisk milik divisi humas tidak dapat digunakan untuk menyalin file video dokumentasi berukuran 5 GB, meskipun kapasitas kosong flashdisk tersebut masih 15 GB. Mengapa hal ini bisa terjadi?",
+            options: [
+                { text: "Flashdisk tersebut masih menggunakan sistem file FAT32 yang memiliki batasan ukuran maksimal satu file sebesar 4 GB.", isCorrect: true, rationale: "Sistem file FAT32 memiliki limitasi arsitektur di mana ukuran maksimal untuk satu file tunggal adalah 4 GB, sehingga file 5 GB akan gagal disalin." },
+                { text: "Flashdisk tersebut secara otomatis mengaktifkan fitur 'Memprivacy data'.", isCorrect: false, rationale: "Fitur privasi data tidak membatasi ukuran transfer file tunggal berdasarkan kapasitas." },
+                { text: "File video tersebut harus di-uninstall terlebih dahulu menggunakan Revo Uninstaller.", isCorrect: false, rationale: "Revo Uninstaller digunakan untuk menghapus aplikasi, bukan untuk memproses file dokumen video." },
+                { text: "Sinyal binary (0 dan 1) pada file video tidak kompatibel dengan port USB.", isCorrect: false, rationale: "Sistem binary adalah dasar dari semua data digital dan tidak bervariasi antar jenis file untuk membatasi transfer fisik." }
+            ]
+        },
+        {
+            question: "Saat melakukan pembagian partisi baru pada komputer administrasi menggunakan tool Diskpart via DOS, perintah apa yang harus dimasukkan setelah memilih disk yang tepat untuk melihat daftar partisi yang ada?",
+            options: [
+                { text: "list partition", isCorrect: true, rationale: "Dalam utility Diskpart, perintah 'list partition' digunakan untuk menampilkan seluruh partisi yang tersedia pada disk yang sedang aktif dipilih." },
+                { text: "shrink partition", isCorrect: false, rationale: "Perintah 'shrink' digunakan untuk memperkecil ukuran volume, bukan untuk menampilkan daftar struktur partisi." },
+                { text: "create partition", isCorrect: false, rationale: "Perintah 'create partition' digunakan untuk membuat partisi baru, bukan untuk melihat daftar yang sudah ada." },
+                { text: "attrib -s -h", isCorrect: false, rationale: "Perintah 'attrib' adalah perintah DOS umum untuk mengubah atribut file, bukan bagian dari sub-perintah Diskpart." }
+            ]
+        },
+        {
+            question: "Seorang operator harus mengirimkan 50 file laporan mingguan berformat PDF melalui email perusahaan. Agar pengiriman efisien dan tidak melebihi batas ukuran lampiran email, tindakan apa yang harus dilakukan?",
+            options: [
+                { text: "Mengompresi seluruh file tersebut menjadi satu file arsip berformat .zip atau .rar menggunakan WinZIP/WinRAR.", isCorrect: true, rationale: "Mengompresi folder menjadi .zip atau .rar akan memperkecil ukuran total file dan menyatukannya menjadi satu lampiran tunggal." },
+                { text: "Mengunduh ulang seluruh file menggunakan Internet Download Manager (IDM) satu per satu.", isCorrect: false, rationale: "IDM digunakan untuk mengunduh file dari internet ke komputer, bukan untuk mengemas file lokal." },
+                { text: "Mengubah ekstensi semua file PDF menjadi format binary (0 dan 1) secara manual.", isCorrect: false, rationale: "Mengubah ekstensi secara manual akan merusak struktur file (corrupt) sehingga tidak akan bisa dibaca oleh penerima." },
+                { text: "Melakukan 'Extend Volume' pada harddisk komputer agar daya kirim email meningkat.", isCorrect: false, rationale: "Extend Volume hanya menambah kapasitas partisi penyimpanan lokal dan tidak mempengaruhi batas lampiran server email." }
+            ]
+        },
+        {
+            question: "Dalam kebijakan privasi data industri, tindakan mana yang paling tepat dilakukan oleh seorang operator komputer sebelum meninggalkan meja kerja untuk istirahat?",
+            options: [
+                { text: "Mengunci layar komputer (Lock Screen) dengan kombinasi tombol Windows + L.", isCorrect: true, rationale: "Mengunci layar (Lock) secara instan mencegah akses tidak sah dari orang lain yang melewati meja kerja, melindungi kerahasiaan data perusahaan." },
+                { text: "Membersihkan cache komputer menggunakan CCleaner lalu membiarkan layar tetap menyala.", isCorrect: false, rationale: "CCleaner membersihkan file sampah, tetapi membiarkan layar terbuka tetap membuka celah keamanan fisik." },
+                { text: "Mengubah pengaturan folder menjadi 'Hidden' satu per satu di Windows Explorer.", isCorrect: false, rationale: "Metode ini sangat tidak efisien dan folder tetap bisa dibuka oleh pengguna lain yang mengaktifkan opsi 'Show hidden files'." },
+                { text: "Mematikan koneksi LAN/WAN saja tanpa mengunci komputer.", isCorrect: false, rationale: "Mematikan jaringan hanya memutus akses online, namun data lokal di komputer tetap dapat diakses secara fisik." }
+            ]
+        },
+        {
+            question: "Perusahaan baru saja mengimplementasikan sistem operasi Windows 11. Fitur bawaan apa yang mempermudah operator untuk mengunduh aplikasi kerja resmi terverifikasi tanpa harus mencarinya di situs web luar yang berisiko?",
+            options: [
+                { text: "Microsoft Store (Web Store)", isCorrect: true, rationale: "Microsoft Store menyediakan ekosistem aplikasi yang telah melalui proses kurasi keamanan oleh Microsoft, mengurangi risiko malware." },
+                { text: "Device Manager", isCorrect: false, rationale: "Device Manager bertugas mengelola driver hardware, bukan sebagai platform distribusi aplikasi." },
+                { text: "XYplorer", isCorrect: false, rationale: "XYplorer adalah aplikasi manajemen file alternatif dan tidak berfungsi sebagai toko aplikasi online." },
+                { text: "Disk Management", isCorrect: false, rationale: "Disk Management murni digunakan untuk konfigurasi media penyimpanan/storage PC." }
+            ]
+        },
+        {
+            question: "Mengapa dalam aspek Keselamatan Kerja (K3) komputer, seorang teknisi dilarang memakai perhiasan logam atau jam tangan besi saat melakukan perbaikan komponen internal CPU seperti RAM atau Motherboard?",
+            options: [
+                { text: "Logam bersifat konduktor yang dapat mengalirkan listrik statis atau arus pendek yang berisiko merusak komponen elektronik sensitif (ESD).", isCorrect: true, rationale: "Bahan logam dapat memicu pelepasan elektrostatik (ESD) atau korsleting jika menyentuh jalur sirkuit aktif." },
+                { text: "Logam dapat mengubah format partisi harddisk secara otomatis dari NTFS menjadi FAT32.", isCorrect: false, rationale: "Interaksi fisik logam luar tidak memiliki kemampuan logis untuk mengubah sistem berkas atau format partisi." },
+                { text: "Logam akan menghalangi sinyal download pada aplikasi Internet Download Manager (IDM).", isCorrect: false, rationale: "IDM bekerja pada layer software jaringan dan tidak dipengaruhi oleh perhiasan fisik teknisi." },
+                { text: "Logam dapat memicu hilangnya rumus perintah 'attrib' pada sistem operasi DOS.", isCorrect: false, rationale: "Perintah DOS disimpan secara digital di media penyimpanan dan tidak terpengaruh oleh benda logam di luar casing." }
+            ]
+        },
+        {
+            question: "Di bawah ini, manakah skenario yang paling tepat yang menggambarkan tindakan 'Backup' data yang aman sesuai standar operasional prosedur (SOP) industri?",
+            options: [
+                { text: "Menyalin file pekerjaan penting secara berkala ke harddisk eksternal atau cloud storage, lalu menyimpannya di lokasi fisik yang berbeda.", isCorrect: true, rationale: "Backup yang benar melibatkan penggandaan data ke media eksternal/terpisah untuk antisipasi bencana atau kerusakan hardware utama." },
+                { text: "Memindahkan (cut) file dari Drive C ke Drive D pada komputer yang sama.", isCorrect: false, rationale: "Ini hanyalah pemindahan internal; jika harddisk fisik tersebut rusak, kedua drive akan ikut hancur." },
+                { text: "Mengubah status folder arsip menjadi 'Read Only' di komputer lokal.", isCorrect: false, rationale: "Mengubah atribut menjadi Read Only hanya mencegah modifikasi file, bukan merupakan tindakan proteksi kehilangan data." },
+                { text: "Membersihkan file-file lama secara permanen dengan menggunakan CCleaner.", isCorrect: false, rationale: "CCleaner menghapus file sampah secara permanen, yang justru berlawanan dengan konsep pencadangan data." }
+            ]
+        },
+        {
+            question: "Jika komputer workstation di divisi gudang tiba-tiba kehilangan koneksi internet, langkah awal apa yang paling kompeten dilakukan pada 'Device Manager' untuk memastikan masalahnya?",
+            options: [
+                { text: "Memeriksa apakah ada tanda seru kuning (!) atau tanda silang merah pada sub-menu Network Adapters.", isCorrect: true, rationale: "Tanda seru kuning atau silang merah di Device Manager menunjukkan adanya masalah, bentrokan, atau driver yang tidak terinstal sempurna." },
+                { text: "Menghapus seluruh partisi penyimpanan menggunakan menu Create & Format Hard disk.", isCorrect: false, rationale: "Menghapus partisi justru akan menghilangkan sistem operasi tanpa menyelesaikan masalah jaringan." },
+                { text: "Membuka file PDF panduan internet menggunakan PDF reader pihak ketiga.", isCorrect: false, rationale: "Membaca panduan tidak mendiagnosis status fungsionalitas hardware secara real-time." },
+                { text: "Menjalankan perintah 'attrib -s -h *.*' pada command prompt DOS.", isCorrect: false, rationale: "Perintah tersebut ditujukan untuk memulihkan file tersembunyi, bukan untuk troubleshooting kartu jaringan." }
+            ]
+        },
+        {
+            question: "Seorang operator komputer ingin masuk ke direktori atau folder bernama 'Arsip2026' yang berada di dalam folder aktif saat ini melalui Command Prompt (DOS). Perintah navigasi apa yang harus ia gunakan?",
+            options: [
+                { text: "cd Arsip2026", isCorrect: true, rationale: "Perintah 'cd' (Change Directory) adalah perintah standar DOS untuk berpindah atau menavigasi masuk ke dalam folder tertentu." },
+                { text: "mkdir Arsip2026", isCorrect: false, rationale: "Perintah 'mkdir' digunakan untuk membuat folder baru, bukan untuk masuk ke folder yang sudah ada." },
+                { text: "dir Arsip2026", isCorrect: false, rationale: "Perintah 'dir' hanya akan menampilkan daftar isi dari folder tersebut tanpa memindahkan posisi navigasi prompt." },
+                { text: "attrib Arsip2026", isCorrect: false, rationale: "Perintah 'attrib' digunakan untuk melihat atau mengonfigurasi properti keamanan folder, bukan untuk membuka jalurnya." }
+            ]
+        },
+        {
+            question: "Di dalam lingkungan perkantoran modern, ekstensi browser berupa 'ad-blocker' dikategorikan sebagai bagian dari implementasi K3 non-fisik. Apa kegunaan utama dari tools ini?",
+            options: [
+                { text: "Mencegah munculnya iklan pop-up berbahaya yang berpotensi mengandung link phishing atau serangan malvertising.", isCorrect: true, rationale: "Ad-blocker menyaring elemen iklan digital berbahaya yang sering digunakan peretas untuk menipu pengguna (phishing) atau menyebarkan malware." },
+                { text: "Mempercepat proses penggabungan kembali partisi harddisk yang terpisah (Extend Volume).", isCorrect: false, rationale: "Ad-blocker bekerja pada lingkup web browser dan tidak memiliki integrasi dengan sistem manajemen storage lokal." },
+                { text: "Mengonversi data mentah binary (0 dan 1) menjadi dokumen teks secara otomatis.", isCorrect: false, rationale: "Fungsi konversi data binary dilakukan oleh kompiler atau sistem aplikasi pemroses, bukan ekstensi pemblokir iklan." },
+                { text: "Menggantikan peran driver perangkat keras yang rusak di Device Manager.", isCorrect: false, rationale: "Ekstensi browser tidak bisa menggantikan atau memanipulasi arsitektur driver komponen fisik komputer." }
+            ]
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let totalTime = 10 * 60; // 10 menit
+    let timerInterval;
+    let studentName = "";
+
+    const loginBox = document.getElementById('login-box');
+    const quizBox = document.getElementById('quiz-box');
+    const resultBox = document.getElementById('result-box');
+    const inputName = document.getElementById('student-name');
+    const inputToken = document.getElementById('access-token');
+    const loginBtn = document.getElementById('login-btn');
+    const errorMsg = document.getElementById('error-message');
+    
+    const userDisplay = document.getElementById('user-display');
+    const questionElement = document.getElementById('question');
+    const optionsContainer = document.getElementById('options');
+    const progressText = document.getElementById('progress-text');
+    const progressBar = document.getElementById('progress-bar');
+    const rationaleBox = document.getElementById('rationale');
+    const nextButton = document.getElementById('next-btn');
+    const scoreElement = document.getElementById('score');
+    const resultSummary = document.getElementById('result-summary');
+    const scoreDetails = document.getElementById('score-details');
+    const studentResultName = document.getElementById('student-result-name');
+    const timerElement = document.getElementById('timer');
+    const completionMessage = document.getElementById('completion-message');
+
+    // EVENT LOGIN
+    loginBtn.addEventListener('click', () => {
+        const enteredName = inputName.value.trim();
+        const enteredToken = inputToken.value.trim();
+
+        if (enteredName !== "" && validTokens.includes(enteredToken)) {
+            studentName = enteredName;
+            errorMsg.style.display = 'none';
+            loginBox.style.display = 'none';
+            quizBox.style.display = 'block';
+            
+            userDisplay.innerText = `Siswa: ${studentName}`;
+            startQuiz();
+        } else {
+            errorMsg.style.display = 'block';
+        }
+    });
+
+    function startQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        totalTime = 10 * 60; 
+        resultBox.style.display = 'none';
+        completionMessage.innerText = "Berikut adalah hasil pencapaian kompetensi Anda:";
+        
+        clearInterval(timerInterval);
+        startTimer();
+        showQuestion();
+    }
+
+    function startTimer() {
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            totalTime--;
+            updateTimerDisplay();
+
+            if (totalTime <= 0) {
+                clearInterval(timerInterval);
+                completionMessage.innerText = "Waktu Habis! Ujian otomatis dihentikan oleh sistem.";
+                showResults();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const minutes = Math.floor(totalTime / 60);
+        const seconds = totalTime % 60;
+        timerElement.innerText = `⏱ Sisa Waktu: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (totalTime < 60) {
+            timerElement.style.backgroundColor = "#fee2e2";
+            timerElement.style.color = "#dc2626";
+        } else {
+            timerElement.style.backgroundColor = "#f1f5f9";
+            timerElement.style.color = "#475569";
+        }
+    }
+
+    function showQuestion() {
+        resetState();
+        let currentQuestion = quizData[currentQuestionIndex];
+        
+        progressText.innerText = `Pertanyaan ${currentQuestionIndex + 1} dari ${quizData.length}`;
+        progressBar.style.width = `${((currentQuestionIndex + 1) / quizData.length) * 100}%`;
+        questionElement.innerText = currentQuestion.question;
+
+        currentQuestion.options.forEach(option => {
+            const button = document.createElement('button');
+            button.innerText = option.text;
+            button.classList.add('option-btn');
+            if (option.isCorrect) button.dataset.correct = option.isCorrect;
+            button.dataset.rationale = option.rationale;
+            button.addEventListener('click', selectAnswer);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    function resetState() {
+        nextButton.style.display = 'none';
+        rationaleBox.style.display = 'none';
+        rationaleBox.innerText = '';
+        while (optionsContainer.firstChild) {
+            optionsContainer.removeChild(optionsContainer.firstChild);
+        }
+    }
+
+    function selectAnswer(e) {
+        const selectedButton = e.target;
+        const isCorrect = selectedButton.dataset.correct === "true";
+        
+        if (isCorrect) {
+            selectedButton.classList.add('correct');
+            score++;
+        } else {
+            selectedButton.classList.add('wrong');
+        }
+
+        Array.from(optionsContainer.children).forEach(button => {
+            if (button.dataset.correct === "true") button.classList.add('correct');
+            button.disabled = true;
+        });
+
+        rationaleBox.innerHTML = `<strong>Analisis Industri:</strong> ${selectedButton.dataset.rationale}`;
+        rationaleBox.style.display = 'block';
+
+        nextButton.style.display = 'block';
+        if (quizData.length === currentQuestionIndex + 1) {
+            nextButton.innerText = "Lihat Hasil Skor";
+        } else {
+            nextButton.innerText = "Pertanyaan Berikutnya";
+        }
+    }
+
+    function showResults() {
+        clearInterval(timerInterval);
+        quizBox.style.display = 'none';
+        resultBox.style.display = 'block';
+        
+        const finalScore = Math.round((score / quizData.length) * 100);
+        scoreElement.innerText = finalScore;
+        studentResultName.innerText = `Nama Peserta: ${studentName}`;
+        scoreDetails.innerText = `Anda menjawab benar sebanyak ${score} dari ${quizData.length} pertanyaan.`;
+
+        if (finalScore >= 85) {
+            resultSummary.innerText = "Sangat Kompeten (Siap Kerja Industri!) 🌟";
+            resultSummary.style.color = "var(--success)";
+        } else if (finalScore >= 65) {
+            resultSummary.innerText = "Kompeten (Memenuhi Standar Operasional) 👍";
+            resultSummary.style.color = "var(--primary-color)";
+        } else {
+            resultSummary.innerText = "Butuh Pelatihan Tambahan (Review Kembali) 📚";
+            resultSummary.style.color = "var(--danger)";
+        }
+    }
+
+    nextButton.addEventListener('click', () => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            showQuestion();
+        } else {
+            showResults();
+        }
+    });
+</script>
+</body>
+</html>
